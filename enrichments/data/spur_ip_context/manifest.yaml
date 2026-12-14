@@ -1,0 +1,33 @@
+name: "Spur IP Context & Geo Feed"
+slug: spur_ip_context
+category: data
+description: "Full Spur IP geolocation, ASN, infrastructure, and anonymization context (IPv4 + IPv6); optionally replaces ip_geo."
+icon: globe
+author: nano
+version: 1
+requires_credential: required
+credential_fields:
+  - name: SPUR_TOKEN
+    label: Spur API Token
+    field_type: secret
+    required: true
+    help: "Create a Feeds API token at https://app.spur.us (sent via the Token HTTP header)."
+allowed_domains:
+  - feeds.spur.us
+  - storage.googleapis.com
+config:
+  color: cyan
+  key_field: ip
+  key_type: ip
+  refresh_schedule: "0 */6 * * *"
+changelog: "v1: Official Spur IP Context & Geo declarative BulkFeed (requires nano v2.6.2+). Supports IPv4 + IPv6 streaming gzip NDJSON and optional ip_geo slot override."
+tags:
+  - spur
+  - ip
+  - ip_context
+  - ip_geo
+  - anonymization
+  - proxy
+  - vpn
+runtime: bulk_feed
+bulk_feed: bulk_feed.yaml
