@@ -1,0 +1,32 @@
+name: "Spur Datacenter & Hosting (DCH) Feed"
+slug: spur_dch
+category: data
+description: "Datacenter, cloud hosting, and commercial infrastructure IPv4 + IPv6 intelligence from Spur."
+icon: server
+author: nano
+version: 1
+requires_credential: required
+credential_fields:
+  - name: SPUR_TOKEN
+    label: Spur API Token
+    field_type: secret
+    required: true
+    help: "Create a Feeds API token at https://app.spur.us (sent via the Token HTTP header)."
+allowed_domains:
+  - feeds.spur.us
+  - storage.googleapis.com
+config:
+  color: indigo
+  key_field: ip
+  key_type: ip
+  refresh_schedule: "0 */6 * * *"
+changelog: "v1: Official Spur Datacenter & Hosting (DCH) declarative BulkFeed (requires nano v2.6.2+). Supports IPv4 + IPv6 streaming gzip NDJSON."
+tags:
+  - spur
+  - ip
+  - ip_context
+  - datacenter
+  - hosting
+  - cloud
+runtime: bulk_feed
+bulk_feed: bulk_feed.yaml
