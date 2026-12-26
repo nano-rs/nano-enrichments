@@ -81,13 +81,64 @@ for (const [dir, wm] of dataCases) {
 }
 
 // Runs without the connector binary: the manifest <-> spec contract.
-Deno.test("every connector.yaml is declared by its manifest and only uses declared credentials", async () => {
+Deno.test("every connector.yaml or bulk_feed.yaml is declared by its manifest and only uses declared credentials", async () => {
   const problems: string[] = [];
-  let n = 0;
+  let connectorCount = 0;
+  let bulkFeedCount = 0;
   for (const kind of ["agent", "data"]) {
     for await (const e of Deno.readDir(new URL(`${kind}/`, root))) {
       if (!e.isDirectory) continue;
       const rel = `${kind}/${e.name}`;
+      const m = parse(await Deno.readTextFile(new URL(`${rel}/manifest.yaml`, root))) as {
+        slug?: string;
+        runtime?: string;
+        connector_spec?: string;
+        bulk_feed?: string;
+        allowed_domains?: string[];
+        credential_fields?: { name: string }[];
+      };
+      const creds = new Set((m.credential_fields ?? []).map((f) => f.name));
+
+      if (m.runtime === "bulk_feed") {
+        bulkFeedCount++;
+        const specFile = m.bulk_feed ?? "bulk_feed.yaml";
+        if (m.bulk_feed !== "bulk_feed.yaml") {
+          problems.push(`${rel}: manifest bulk_feed must be bulk_feed.yaml`);
+        }
+        let text: string;
+        try {
+          text = await Deno.readTextFile(new URL(`${rel}/${specFile}`, root));
+        } catch (err) {
+          if (err instanceof Deno.errors.NotFound) {
+            problems.push(`${rel}: no ${specFile}`);
+            continue;
+          }
+          throw err;
+        }
+        const s = parse(text) as {
+          slug?: string;
+          kind?: string;
+          auth?: { credential?: string };
+          allow?: { host?: string; redirect_hosts?: string[] }[];
+        };
+        if (s.slug !== m.slug) {
+          problems.push(`${rel}: bulk_feed.yaml slug ${s.slug} does not match manifest slug ${m.slug}`);
+        }
+        if (!["ip_cidr", "ioc", "asset"].includes(s.kind ?? "")) {
+          problems.push(`${rel}: unsupported bulk_feed kind ${s.kind}`);
+        }
+        if (s.auth?.credential && !creds.has(s.auth.credential)) {
+          problems.push(`${rel}: bulk_feed auth uses credential ${s.auth.credential}, not in manifest`);
+        }
+        const allowed = new Set((m.allowed_domains ?? []).map((d) => d.toLowerCase()));
+        for (const rule of s.allow ?? []) {
+          if (rule.host && !allowed.has(rule.host.toLowerCase())) {
+            problems.push(`${rel}: allow host ${rule.host} missing from manifest allowed_domains`);
+          }
+        }
+        continue;
+      }
+
       let text: string;
       try {
         text = await Deno.readTextFile(spec(rel));
@@ -98,23 +149,18 @@ Deno.test("every connector.yaml is declared by its manifest and only uses declar
         }
         throw err;
       }
-      n++;
-      const m = parse(await Deno.readTextFile(new URL(`${rel}/manifest.yaml`, root))) as {
-        runtime?: string;
-        connector_spec?: string;
-        credential_fields?: { name: string }[];
-      };
+      connectorCount++;
       const s = parse(text) as { kind: string; auth?: Record<string, string> };
       if (m.connector_spec !== "connector.yaml") problems.push(`${rel}: manifest connector_spec is not connector.yaml`);
       if (m.runtime !== "deno" && m.runtime !== "connector") problems.push(`${rel}: manifest runtime must be deno or connector`);
       if (s.kind !== `${kind}_enrichment`) problems.push(`${rel}: spec kind ${s.kind}, expected ${kind}_enrichment`);
-      const creds = new Set((m.credential_fields ?? []).map((f) => f.name));
       for (const [k, v] of Object.entries(s.auth ?? {})) {
         if ((k === "credential" || k.endsWith("_credential")) && !creds.has(v)) problems.push(`${rel}: auth uses credential ${v}, not in the manifest`);
       }
       if (/\.config\.|\{\{\s*config\./.test(text)) problems.push(`${rel}: enrichment specs take no config`);
     }
   }
-  assertEquals(n, 9);
+  assertEquals(connectorCount, 9);
+  assertEquals(bulkFeedCount, 3);
   assertEquals(problems, []);
 });

@@ -44,7 +44,7 @@ enrichments/
 Each enrichment is a directory with three files:
 
 - `manifest.yaml`: name, slug, category, credential requirements, schedule, allowed outbound domains, tags.
-- `connector.yaml`: the declarative nano connector spec (NAN-3490) that
+- `connector.yaml`: the declarative nano connector spec that
   replaces `code.ts`. The manifest's `runtime` (`deno` or `connector`) says
   which one runs, and `connector_spec` names the file. The spec format is
   documented in nanosiem's `nano-connector/docs/AUTHORING.md`.
@@ -89,7 +89,7 @@ MalwareBazaar: the spec sends no key, like `code.ts`. abuse.ch now requires an
 ## Writing your own
 
 The two enrichment shapes have different entry points. Both export a single
-`enrich` function and receive credentials at call time. Never hard-code keys.
+`enrich` function and receive credentials at call time (never hard-code keys).
 
 **Agent (on-demand lookup):**
 
@@ -123,7 +123,7 @@ credential rotation) is in the [nano docs](https://nano.rs/docs/).
 
 Pull requests welcome. Bump the manifest `version` whenever you change `code.ts`
 or the manifest schema, and add a one-line `changelog:` describing what
-changed. Installed enrichments use that to surface "an update is available"
+changed; installed enrichments use that to surface "an update is available"
 in the UI.
 
 ## License

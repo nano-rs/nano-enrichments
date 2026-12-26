@@ -1,0 +1,33 @@
+name: "Spur Anonymous & Residential Proxy Feed"
+slug: spur_anonymous_residential
+category: data
+description: "VPN, residential proxy, callback proxy, anonymizer, and tunnel operator intelligence (IPv4 + IPv6)."
+icon: shield
+author: nano
+version: 1
+requires_credential: required
+credential_fields:
+  - name: SPUR_TOKEN
+    label: Spur API Token
+    field_type: secret
+    required: true
+    help: "Create a Feeds API token at https://app.spur.us (sent via the Token HTTP header)."
+allowed_domains:
+  - feeds.spur.us
+  - storage.googleapis.com
+config:
+  color: amber
+  key_field: ip
+  key_type: ip
+  refresh_schedule: "0 */6 * * *"
+changelog: "v1: Official Spur Anonymous & Residential Proxy declarative BulkFeed (requires nano v2.6.2+). Supports IPv4 + IPv6 streaming gzip NDJSON."
+tags:
+  - spur
+  - ip
+  - ip_context
+  - anonymization
+  - proxy
+  - vpn
+  - residential-proxy
+runtime: bulk_feed
+bulk_feed: bulk_feed.yaml
