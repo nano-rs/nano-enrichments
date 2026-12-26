@@ -6,15 +6,11 @@ into your nano deployment without writing any code.
 
 ## Using this catalog
 
-In your nano UI, go to **Settings → Marketplace → Repositories** and add:
-
-```
-https://github.com/nano-rs/nano-enrichments
-```
-
-The marketplace catalog populates a few minutes later. From the catalog you can
-install any enrichment with one click: supply credentials when prompted, and
-that's it.
+nano installs this catalog by default. Every install receives it as a signed
+content bundle published by app.nano.rs, so there is no repository to add, and
+nano does not accept third-party catalogs. Open **Marketplace**, find the
+enrichment, and install it with one click. Supply credentials when prompted,
+and that's it.
 
 ## What's in here
 
