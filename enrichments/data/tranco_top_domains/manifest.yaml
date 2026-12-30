@@ -1,0 +1,27 @@
+name: "Tranco Top 100k Domains"
+slug: tranco_top_domains
+category: data
+description: "Daily research-grade Tranco top 100k popular domains lookup table for first-seen domain triage and alert noise reduction."
+icon: globe
+author: nano
+version: 1
+requires_credential: none
+credential_fields: []
+allowed_domains:
+  - tranco-list.eu
+config:
+  color: emerald
+  key_field: domain
+  key_type: domain
+  lookup_table: tranco_top_domains
+  refresh_schedule: "0 4 * * *"
+changelog: "v1: Official Tranco Top 100k Domains declarative BulkFeed (lookup_table, requires nano v2.7.8+). Downloads daily zipped CSV from tranco-list.eu without credentials and atomically refreshes the tranco_top_domains lookup table."
+tags:
+  - tranco
+  - domains
+  - lookup_table
+  - prevalence
+  - triage
+  - allowlist
+runtime: bulk_feed
+bulk_feed: bulk_feed.yaml

@@ -1,0 +1,32 @@
+# Official declarative BulkFeed specification for Tranco Top 100k Domains.
+# Downloads the daily zipped headerless CSV from tranco-list.eu without credentials,
+# caps at the top 100,000 domains, and atomically refreshes the `tranco_top_domains`
+# lookup table (columns: `rank`, `domain`).
+version: 1
+slug: tranco_top_domains
+name: "Tranco Top 100k Domains"
+description: "Daily Tranco top 100k popular domains for first-seen domain triage"
+kind: lookup_table
+slot: lookup_table
+schedule: "0 4 * * *"
+allow:
+  - host: tranco-list.eu
+    path_prefixes:
+      - "/top-1m.csv.zip"
+      - "/download/"
+auth:
+  type: none
+source:
+  url: "https://tranco-list.eu/top-1m.csv.zip"
+  compression: zip
+  format: csv
+  has_header: false
+  max_decompressed_bytes: 67108864
+lookup_table:
+  table_name: tranco_top_domains
+  columns:
+    - rank
+    - domain
+  primary_key: domain
+  max_rows: 100000
+  description: "Daily Tranco top 100k popular domains for first-seen domain triage"
