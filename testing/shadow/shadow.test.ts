@@ -118,14 +118,31 @@ Deno.test("every connector.yaml or bulk_feed.yaml is declared by its manifest an
         const s = parse(text) as {
           slug?: string;
           kind?: string;
+          slot?: string;
+          replaces_slot?: string;
           auth?: { credential?: string };
           allow?: { host?: string; redirect_hosts?: string[] }[];
+          lookup_table?: { table_name?: string };
         };
         if (s.slug !== m.slug) {
           problems.push(`${rel}: bulk_feed.yaml slug ${s.slug} does not match manifest slug ${m.slug}`);
         }
-        if (!["ip_cidr", "ioc", "asset"].includes(s.kind ?? "")) {
+        if (!["ip_cidr", "ioc", "asset", "lookup_table"].includes(s.kind ?? "")) {
           problems.push(`${rel}: unsupported bulk_feed kind ${s.kind}`);
+        }
+        if (s.kind === "lookup_table") {
+          if (s.slot !== "lookup_table") {
+            problems.push(`${rel}: lookup_table bulk_feed must set slot: lookup_table`);
+          }
+          if (s.replaces_slot) {
+            problems.push(`${rel}: lookup_table bulk_feed must not set replaces_slot`);
+          }
+          if (
+            typeof s.lookup_table?.table_name !== "string" ||
+            !/^[a-z][a-z0-9_]{1,62}$/.test(s.lookup_table.table_name)
+          ) {
+            problems.push(`${rel}: lookup_table bulk_feed requires valid lookup_table.table_name`);
+          }
         }
         if (s.auth?.credential && !creds.has(s.auth.credential)) {
           problems.push(`${rel}: bulk_feed auth uses credential ${s.auth.credential}, not in manifest`);
@@ -134,6 +151,11 @@ Deno.test("every connector.yaml or bulk_feed.yaml is declared by its manifest an
         for (const rule of s.allow ?? []) {
           if (rule.host && !allowed.has(rule.host.toLowerCase())) {
             problems.push(`${rel}: allow host ${rule.host} missing from manifest allowed_domains`);
+          }
+          for (const rh of rule.redirect_hosts ?? []) {
+            if (!allowed.has(rh.toLowerCase())) {
+              problems.push(`${rel}: allow redirect_host ${rh} missing from manifest allowed_domains`);
+            }
           }
         }
         continue;
@@ -161,6 +183,6 @@ Deno.test("every connector.yaml or bulk_feed.yaml is declared by its manifest an
     }
   }
   assertEquals(connectorCount, 9);
-  assertEquals(bulkFeedCount, 3);
+  assertEquals(bulkFeedCount, 4);
   assertEquals(problems, []);
 });
